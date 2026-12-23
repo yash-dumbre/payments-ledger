@@ -7,3 +7,4 @@ redis
 pydantic-settings
 pytest
 httpx
+locust
