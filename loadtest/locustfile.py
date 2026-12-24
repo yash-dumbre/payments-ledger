@@ -1,4 +1,5 @@
 import random
+import time
 import uuid
 
 import requests
@@ -27,6 +28,7 @@ def create_accounts(environment, **kwargs):
 
 @events.test_stop.add_listener
 def check_total(environment, **kwargs):
+    time.sleep(15)  # let requests already sent to the server finish committing
     total = 0
     for acc_id in ACCOUNT_IDS:
         r = requests.get(f"{environment.host}/accounts/{acc_id}")
