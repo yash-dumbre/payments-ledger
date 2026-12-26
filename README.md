@@ -1,4 +1,5 @@
 # payments-ledger
+[![CI](https://github.com/yash-dumbre/payments-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/yash-dumbre/payments-ledger/actions/workflows/ci.yml)
 
 A small double-entry payments ledger API that I built to learn how to keep money correct under concurrency. It is a correctness demo, not a real payment system. There is no auth, no bank connection and no fraud checks.
 
@@ -57,6 +58,7 @@ My first load run reported a total that was 427 cents short. I think my check wa
 - **At-least-once, not exactly-once.** If the worker dies after publishing to Redis but before it marks the row published, the event is sent again. Consumers must dedupe on `outbox_id` (for webhooks, `X-Event-Id`).
 - Webhook retries use exponential backoff (1, 2, 4, 8 s) and stop after 5 attempts. The event then goes to a dead-letter stream. Every retry is signed again with a fresh timestamp.
 - The 5-minute window limits replay but doesn't prevent it. A captured request can be replayed inside the window. My demo receiver doesn't dedupe on event id.
+- I also ran the API, both workers and the receiver by hand. A transfer showed up as `ACCEPTED` on the receiver (event 2775). With the receiver stopped, the next transfer (event 2776) landed in the dead-letter stream after 5 attempts. I did this once manually and it is not an automated test.
 
 ## Limits
 
@@ -103,3 +105,5 @@ The test database `ledger_test` is created by `db/init/01_test_db.sql` the first
 ## Tests
 
 35 tests: 1 constraint, 10 transfer API, 4 concurrency, 4 outbox, 16 webhook (signature, replay window, retries, retry cap, dead-letter, restart after an unacknowledged read).
+
+I also cloned the repo into a new folder, copied `.env.example` to `.env`, started Docker and ran the tests there: 35 passed. GitHub Actions runs the same tests on every push.
